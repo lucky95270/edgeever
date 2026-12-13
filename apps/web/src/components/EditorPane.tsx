@@ -62,7 +62,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EditorToolbar } from "./EditorToolbar";
-import { EditorOutline } from "./EditorOutline";
+import { EditorOutline, EditorOutlineDrawer } from "./EditorOutline";
 import {
   buildTaskScheduleTransaction,
   findTaskItemAtPos,
@@ -300,7 +300,6 @@ import {
 } from "./editor/ResizableImage";
 import { EditableImageGallery } from "./editor/ImageGallery";
 import { imageSelectionKey } from "./editor/image-selection";
-import { ImageViewer } from "./editor/ImageViewer";
 import { PdfAttachment } from "./editor/PdfAttachment";
 import { FileAttachment } from "./editor/FileAttachment";
 import { createPluginEmbedExtension } from "./editor/PluginEmbed";
@@ -323,6 +322,9 @@ const EditorNoteSearchBar = lazy(() =>
 );
 const WeChatCopyProgress = lazy(() =>
   import("@/components/WeChatCopyProgress").then((module) => ({ default: module.WeChatCopyProgress })),
+);
+const ImageViewer = lazy(() =>
+  import("./editor/ImageViewer").then((module) => ({ default: module.ImageViewer })),
 );
 import {
   EmptyEditorHeader,
@@ -351,6 +353,7 @@ import {
 } from "./editor/useEditorResourceActions";
 import { insertTranscriptAfterAttachment, removeAttachmentAt, renameAttachmentAt } from "./editor/attachment-editor-range";
 import { AttachmentTranscriptContext, type AttachmentTranscript, type AttachmentTranscriptContextValue } from "./editor/AttachmentTranscriptContext";
+import { CodeCollapseMinLinesContext } from "@/lib/code-collapse-min-lines";
 import {
   createLocalEditSession,
   focusMobilePlainTextElement,
@@ -4447,6 +4450,10 @@ const RichEditorPane = ({
     && !useMobilePlainTextEditor
     && !useMarkdownSourceEditor
     && !phonePreviewOpen;
+  const showCompactDocumentOutline = !showDocumentOutline
+    && !useMobilePlainTextEditor
+    && !useMarkdownSourceEditor
+    && !phonePreviewOpen;
   const outlineReservesSpace = showDocumentOutline && !editorOutlineCollapsed;
   const compactEditorReadingGutter = shouldCompactEditorReadingGutter({
     desktopColumn: isDesktopColumn,
@@ -4727,6 +4734,15 @@ const RichEditorPane = ({
             </div>
             <MemoEditorToolbarDivider className="mx-0.5 hidden h-4 sm:block" />
             <div className="flex items-center gap-0.5">
+            {showCompactDocumentOutline && memo && hydratedEditorMemoId === memo.id && (
+              <EditorOutlineDrawer
+                key={`drawer-${memo.id}`}
+                memoId={memo.id}
+                editingMemoIdRef={editingMemoIdRef}
+                editor={editor}
+                scrollContainer={editorScrollContainer}
+              />
+            )}
             {!readOnly && !useMarkdownSourceEditor && !useMobilePlainTextEditor && (
               <DropdownMenu>
                 <IconTooltip label={t("editor.readingStyle")}>
@@ -5218,6 +5234,7 @@ const RichEditorPane = ({
         data-note-heading-style={noteProseStyle.headingStyle}
         data-note-quote-style={noteProseStyle.quoteStyle}
         data-note-emphasis-style={noteProseStyle.emphasisStyle}
+        data-code-collapse-style={noteProse.codeCollapseStyle}
         data-note-magazine-cover={showMagazineCover ? "true" : "false"}
         data-note-chapter-navigation={showChapterNavigation ? "true" : "false"}
         data-note-tags={JSON.stringify(parseTagsText(tagsText))}
@@ -5399,7 +5416,9 @@ const RichEditorPane = ({
                 ) : null}
                 <EditorTableContextMenu editor={editor} readOnly={effectiveReadOnly}>
                   <AttachmentTranscriptContext.Provider value={attachmentTranscriptContext}>
-                    <EditorContent editor={editor} />
+                    <CodeCollapseMinLinesContext.Provider value={noteProse.codeCollapseMinLines}>
+                      <EditorContent editor={editor} />
+                    </CodeCollapseMinLinesContext.Provider>
                   </AttachmentTranscriptContext.Provider>
                 </EditorTableContextMenu>
               </div>
@@ -5451,16 +5470,20 @@ const RichEditorPane = ({
         />
       )}
 
-      <ImageViewer
-        alt={imagePreview?.alt ?? ""}
-        closeLabel={t("editor.closeImagePreview")}
-        open={Boolean(imagePreview)}
-        src={imagePreview?.url ?? ""}
-        viewerLabel={t("editor.imageViewer")}
-        zoomInLabel={t("editor.imageZoomIn")}
-        zoomOutLabel={t("editor.imageZoomOut")}
-        onClose={() => setImagePreview(null)}
-      />
+      {imagePreview ? (
+        <Suspense fallback={null}>
+          <ImageViewer
+            alt={imagePreview.alt}
+            closeLabel={t("editor.closeImagePreview")}
+            open
+            src={imagePreview.url}
+            viewerLabel={t("editor.imageViewer")}
+            zoomInLabel={t("editor.imageZoomIn")}
+            zoomOutLabel={t("editor.imageZoomOut")}
+            onClose={() => setImagePreview(null)}
+          />
+        </Suspense>
+      ) : null}
 
       {resourceMenuTarget && (
         <ResourceActionMenu
