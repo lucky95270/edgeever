@@ -3069,6 +3069,7 @@ export const fr = {
   pdfViewer: {
     loading: "Chargement du PDF…",
     unavailable: "Ce PDF ne peut pas être prévisualisé. Vous pouvez toujours le télécharger ou l'ouvrir en externe.",
+    imageDecodeWarning: "Certaines images intégrées n’ont pas pu être décodées (le texte reste lisible). Téléchargez le fichier ou ouvrez-le en externe.",
     previewTooLarge: "Aperçu désactivé au-delà de 50 Mio",
     fullscreenLabel: "Visionneuse PDF : {{filename}}",
     zoomIn: "Zoom avant",
@@ -3220,6 +3221,10 @@ export const fr = {
     focusMode: "Mode concentration",
     enterFocusMode: "Activer le mode concentration",
     exitFocusMode: "Quitter le mode concentration",
+    focusWidth: "Largeur de page",
+    focusWidthStandard: "Standard (880px)",
+    focusWidthWide: "Large (1200px)",
+    focusWidthFull: "Pleine largeur (100%)",
     readingStyle: "Couverture et navigation",
     magazineCover: "Couverture de magazine",
     chapterNavigation: "Navigation par chapitre",
@@ -3417,6 +3422,7 @@ export const fr = {
     },
     searchPlaceholder: "Rechercher dans la note actuelle",
     replacePlaceholder: "Remplacer par",
+    searchRegex: "Utiliser une expression régulière",
     previousSearchResult: "Résultat de recherche précédent",
     nextSearchResult: "Résultat de recherche suivant",
     replaceAll: "Tout remplacer",
@@ -3844,7 +3850,15 @@ export const fr = {
     cardForbidden: "Accès refusé à la note cible",
     cardOffline: "Hors ligne · vérification du lien impossible",
     cardRetry: "Réessayer la vérification",
-    cardRemove: "Supprimer la référence de note"
+    cardRemove: "Supprimer la référence de note",
+    chooseSection: "Choisir une section",
+    searchSectionPlaceholder: "Filtrer les titres de cette note",
+    wholeNote: "Note entière (début)",
+    wholeNoteHint: "Ouvrir depuis le début",
+    loadingHeadings: "Chargement des titres...",
+    noHeadings: "Cette note ne contient aucun titre",
+    emptyHeadings: "Aucun titre correspondant",
+    backToNotes: "Retour aux notes"
   },
   mobileNotebookPicker: {
     title: "Changer de carnet",
